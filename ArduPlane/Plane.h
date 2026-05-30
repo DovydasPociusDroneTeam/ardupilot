@@ -118,6 +118,7 @@
 
 #include "RC_Channel_Plane.h"     // RC Channel Library
 #include "Parameters.h"
+#include "battery_rtl_failsafe.h"
 #if AP_ADSB_AVOIDANCE_ENABLED
 #include "avoidance_adsb.h"
 #endif  // AP_ADSB_AVOIDANCE_ENABLED
@@ -439,6 +440,8 @@ private:
     AP_BattMonitor battery{MASK_LOG_CURRENT,
                            FUNCTOR_BIND_MEMBER(&Plane::handle_battery_failsafe, void, const char*, const int8_t),
                            _failsafe_priorities};
+
+    BatteryRTLFailsafe batt_rtl_failsafe;
 
     struct {
         uint32_t last_tkoff_arm_time;
@@ -1143,6 +1146,7 @@ private:
     bool set_mode_by_number(const Mode::Number new_mode_number, const ModeReason reason);
     void check_long_failsafe();
     void check_short_rc_failsafe();
+    void check_battery_rtl_failsafe();
     void startup_INS(void);
     bool should_log(uint32_t mask);
     int8_t throttle_percentage(void);

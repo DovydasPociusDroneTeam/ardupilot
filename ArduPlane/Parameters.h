@@ -595,6 +595,14 @@ public:
 #if AP_PLANE_SYSTEMID_ENABLED
     AP_SystemID systemid;
 #endif
+
+    // smart battery RTL failsafe
+    AP_Int8  fs_brtl_enable;
+    AP_Int16 fs_brtl_margin;
+    AP_Float fs_brtl_time_sf;
+    AP_Int16 fs_brtl_min_time;
+    AP_Float fs_brtl_min_alt;
+    AP_Int8  fs_brtl_aspd_nrm;
 };
 
 extern const AP_Param::Info var_info[];
