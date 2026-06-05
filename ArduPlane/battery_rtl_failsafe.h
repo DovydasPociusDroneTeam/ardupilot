@@ -57,7 +57,8 @@ public:
                                      float yaw_rad,
                                      float cruise_airspeed_ms,
                                      float min_groundspeed_ms,
-                                     float roll_limit_deg) const;
+                                     float roll_limit_deg,
+                                     float home_loiter_time_s) const;
 
     /*
       Estimate remaining flight time at return airspeed using filtered current draw.
@@ -77,4 +78,12 @@ private:
     bool _rated_capacity_valid;
 
     float dynamic_pressure(float airspeed_ms, AP_Baro &baro) const;
+};
+
+struct BatteryRTLEstimate {
+    BatteryRTLFailsafe::TimeToHome tth;
+    BatteryRTLFailsafe::RemainingTime remaining;
+    float buffer_time_s;
+    float consumed_mah;
+    int32_t pack_capacity_mah;
 };

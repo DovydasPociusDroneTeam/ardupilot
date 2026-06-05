@@ -28,7 +28,8 @@ BatteryRTLFailsafe::TimeToHome BatteryRTLFailsafe::estimate_time_to_home(const L
                                                                            float yaw_rad,
                                                                            float cruise_airspeed_ms,
                                                                            float min_groundspeed_ms,
-                                                                           float roll_limit_deg) const
+                                                                           float roll_limit_deg,
+                                                                           float home_loiter_time_s) const
 {
     TimeToHome ret {};
     ret.return_airspeed_ms = cruise_airspeed_ms;
@@ -76,7 +77,7 @@ BatteryRTLFailsafe::TimeToHome BatteryRTLFailsafe::estimate_time_to_home(const L
     const float distance_m = position.get_distance(home);
     const float turn_time_s = fabsf(turn_angle_rad * turn_radius) / cruise_airspeed_ms;
 
-    ret.return_time_s = (distance_m / effective_speed) + turn_time_s;
+    ret.return_time_s = (distance_m / effective_speed) + turn_time_s + MAX(home_loiter_time_s, 0.0f);
     ret.return_airspeed_ms = return_airspeed;
     return ret;
 }

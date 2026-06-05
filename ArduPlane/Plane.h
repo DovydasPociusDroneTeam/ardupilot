@@ -1147,6 +1147,11 @@ private:
     void check_long_failsafe();
     void check_short_rc_failsafe();
     void check_battery_rtl_failsafe();
+    bool battery_rtl_estimate(BatteryRTLEstimate &est);
+    float battery_rtl_home_reached_radius_m() const;
+    bool battery_rtl_in_landing_mode() const;
+    void battery_rtl_monitor_during_rtl(uint32_t now_ms, const BatteryRTLEstimate &est);
+    void battery_rtl_monitor_before_trigger(uint32_t now_ms, const BatteryRTLEstimate &est);
     void startup_INS(void);
     bool should_log(uint32_t mask);
     int8_t throttle_percentage(void);

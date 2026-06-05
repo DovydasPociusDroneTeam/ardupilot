@@ -603,6 +603,9 @@ public:
     AP_Int16 fs_brtl_min_time;
     AP_Float fs_brtl_min_alt;
     AP_Int8  fs_brtl_aspd_nrm;
+    AP_Int16 fs_brtl_loiter;
+    AP_Int8  fs_brtl_report;
+    AP_Int8  fs_brtl_pre_report;
 };
 
 extern const AP_Param::Info var_info[];
