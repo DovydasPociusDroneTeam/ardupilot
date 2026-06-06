@@ -890,6 +890,21 @@ class AutoTestPlane(vehicle_test_suite.TestSuite):
         self.wait_statustext("Failsafe: Smart RTL Triggered", timeout=60)
         self.wait_mode("RTL", timeout=30)
         self.wait_distance_to_home(50, 200, timeout=600)
+        dfreader = self.dfreader_for_current_onboard_log()
+        brtl_count = 0
+        brtl_triggered = False
+        while True:
+            m = dfreader.recv_match(type='BRTL', blocking=False)
+            if m is None:
+                break
+            brtl_count += 1
+            if m.Trig:
+                brtl_triggered = True
+        if brtl_count == 0:
+            raise NotAchievedException("Did not find BRTL log messages")
+        if not brtl_triggered:
+            raise NotAchievedException("Did not find triggered BRTL log message")
+        self.progress("Found %u BRTL messages" % brtl_count)
         self.smart_brtl_cleanup()
         self.end_subtest("Smart RTL: low energy triggers RTL and return")
 

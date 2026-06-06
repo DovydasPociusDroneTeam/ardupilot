@@ -141,7 +141,8 @@ bool Plane::battery_rtl_estimate(BatteryRTLEstimate &est)
         airspeed_ms,
         airspeed_normalize,
         AP::baro(),
-        est.consumed_mah);
+        est.consumed_mah,
+        est.dynamic_pressure);
 
     if (!est.remaining.valid()) {
         return false;
@@ -279,6 +280,12 @@ void Plane::check_battery_rtl_failsafe()
     if (!battery_rtl_estimate(est)) {
         return;
     }
+
+#if HAL_LOGGING_ENABLED
+    const uint32_t rtl_elapsed_s = batt_rtl_failsafe_state.triggered ?
+        (now_ms - batt_rtl_failsafe_state.rtl_trigger_ms) / 1000U : 0U;
+    Log_Write_BRTL(est, batt_rtl_failsafe_state.triggered, rtl_elapsed_s);
+#endif
 
     if (!batt_rtl_failsafe_state.triggered) {
         const bool should_trigger = est.tth.impossible() || (est.tth.valid() && est.buffer_time_s < 0.0f);

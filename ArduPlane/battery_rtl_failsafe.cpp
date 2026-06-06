@@ -99,9 +99,11 @@ BatteryRTLFailsafe::RemainingTime BatteryRTLFailsafe::estimate_remaining_time(AP
                                                                                   float current_airspeed_ms,
                                                                                   bool airspeed_normalize,
                                                                                   AP_Baro &baro,
-                                                                                  float consumed_mah)
+                                                                                  float consumed_mah,
+                                                                                  DynamicPressure &pressure)
 {
     RemainingTime ret {};
+    pressure = {};
 
     if (!_rated_capacity_valid) {
         return ret;
@@ -119,6 +121,9 @@ BatteryRTLFailsafe::RemainingTime BatteryRTLFailsafe::estimate_remaining_time(AP
         dynamic_pressure_at_current_airspeed = dynamic_pressure(current_airspeed_ms, baro);
         dynamic_pressure_at_return_airspeed = dynamic_pressure(return_airspeed_ms, baro);
     }
+
+    pressure.at_current_airspeed = dynamic_pressure_at_current_airspeed;
+    pressure.at_return_airspeed = dynamic_pressure_at_return_airspeed;
 
     if (!is_positive(dynamic_pressure_at_current_airspeed) || !is_positive(dynamic_pressure_at_return_airspeed)) {
         return ret;

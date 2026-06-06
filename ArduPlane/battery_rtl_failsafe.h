@@ -30,6 +30,11 @@ public:
         }
     };
 
+    struct DynamicPressure {
+        float at_current_airspeed;
+        float at_return_airspeed;
+    };
+
     struct RemainingTime {
         float remaining_time_s;
         float return_amps;
@@ -70,7 +75,8 @@ public:
                                           float current_airspeed_ms,
                                           bool airspeed_normalize,
                                           AP_Baro &baro,
-                                          float consumed_mah);
+                                          float consumed_mah,
+                                          DynamicPressure &pressure);
 
 private:
     float _filtered_norm_amps;
@@ -86,4 +92,5 @@ struct BatteryRTLEstimate {
     float buffer_time_s;
     float consumed_mah;
     int32_t pack_capacity_mah;
+    BatteryRTLFailsafe::DynamicPressure dynamic_pressure;
 };
