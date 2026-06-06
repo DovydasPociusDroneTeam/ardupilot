@@ -830,6 +830,128 @@ class AutoTestPlane(vehicle_test_suite.TestSuite):
         if not self.current_onboard_log_contains_message("BCL2"):
             raise NotAchievedException("Expected BCL2 message")
 
+    def smart_brtl_base_params(self):
+        return {
+            "FS_BRTL_ENABLE": 1,
+            "FS_BRTL_MARGIN": 30,
+            "FS_BRTL_TIME_SF": 1.1,
+            "FS_BRTL_PRERPT": 0,
+            "FS_BRTL_REPORT": 0,
+            "BATT_CAPACITY": 5000,
+            "BATT_FS_LOW_ACT": 0,
+            "BATT_FS_CRT_ACT": 0,
+            "BATT_LOW_VOLT": 0,
+            "BATT_CRT_VOLT": 0,
+            "SIM_SPEEDUP": 4,
+            "SIM_WIND_SPD": 0,
+            "SIM_WIND_DIR": 0,
+        }
+
+    def smart_brtl_fly_away_from_home(self, distance_m=2500, wait_location=True, location_accuracy=300):
+        self.takeoff(100)
+        loc = self.home_relative_loc_ne(distance_m, 0)
+        self.run_cmd_int(
+            mavutil.mavlink.MAV_CMD_DO_REPOSITION,
+            p1=0,
+            p2=mavutil.mavlink.MAV_DO_REPOSITION_FLAGS_CHANGE_MODE,
+            p5=int(loc.lat * 1e7),
+            p6=int(loc.lng * 1e7),
+            p7=100,
+            frame=mavutil.mavlink.MAV_FRAME_GLOBAL_RELATIVE_ALT_INT,
+        )
+        if wait_location:
+            self.wait_location(loc, accuracy=location_accuracy, timeout=300)
+        min_distance = max(500, distance_m - 500)
+        self.wait_distance_to_home(min_distance, 10000, timeout=300)
+
+    def smart_brtl_trigger_low_energy(self):
+        self.run_cmd(
+            mavutil.mavlink.MAV_CMD_BATTERY_RESET,
+            1,  # battery 1 mask
+            1,  # 1% remaining
+        )
+
+    def smart_brtl_cleanup(self):
+        self.disarm_vehicle(force=True)
+        self.set_rc_default()
+        self.reboot_sitl()
+
+    def SmartBatteryRTL(self):
+        '''Test smart battery RTL failsafe'''
+        self.start_subtest("Smart RTL: low energy triggers RTL and return")
+        self.context_collect('STATUSTEXT')
+        self.set_parameters({
+            **self.smart_brtl_base_params(),
+            "FS_BRTL_MIN_TIME": 0,
+        })
+        self.smart_brtl_fly_away_from_home()
+        self.wait_text("Smart Battery RTL started monitoring", check_context=True)
+        self.smart_brtl_trigger_low_energy()
+        self.wait_statustext("Failsafe: Smart RTL Triggered", timeout=60)
+        self.wait_mode("RTL", timeout=30)
+        self.wait_distance_to_home(50, 200, timeout=600)
+        dfreader = self.dfreader_for_current_onboard_log()
+        brtl_count = 0
+        brtl_triggered = False
+        while True:
+            m = dfreader.recv_match(type='BRTL', blocking=False)
+            if m is None:
+                break
+            brtl_count += 1
+            if m.Trig:
+                brtl_triggered = True
+        if brtl_count == 0:
+            raise NotAchievedException("Did not find BRTL log messages")
+        if not brtl_triggered:
+            raise NotAchievedException("Did not find triggered BRTL log message")
+        self.progress("Found %u BRTL messages" % brtl_count)
+        self.smart_brtl_cleanup()
+        self.end_subtest("Smart RTL: low energy triggers RTL and return")
+
+        self.start_subtest("Smart RTL: disabled does not trigger")
+        self.context_collect('STATUSTEXT')
+        self.set_parameters({
+            **self.smart_brtl_base_params(),
+            "FS_BRTL_ENABLE": 0,
+            "FS_BRTL_MIN_TIME": 0,
+        })
+        self.smart_brtl_fly_away_from_home()
+        self.smart_brtl_trigger_low_energy()
+        self.delay_sim_time(10)
+        if self.mav.flightmode == "RTL":
+            raise NotAchievedException("RTL triggered with FS_BRTL_ENABLE=0")
+        self.smart_brtl_cleanup()
+        self.end_subtest("Smart RTL: disabled does not trigger")
+
+        self.start_subtest("Smart RTL: MIN_TIME gate")
+        self.context_collect('STATUSTEXT')
+        self.set_parameters({
+            **self.smart_brtl_base_params(),
+            "FS_BRTL_MIN_TIME": 120,
+        })
+        self.smart_brtl_fly_away_from_home()
+        self.smart_brtl_trigger_low_energy()
+        self.delay_sim_time(15)
+        if self.mav.flightmode == "RTL":
+            raise NotAchievedException("RTL triggered before FS_BRTL_MIN_TIME")
+        self.smart_brtl_cleanup()
+        self.end_subtest("Smart RTL: MIN_TIME gate")
+
+        self.start_subtest("Smart RTL: MIN_ALT gate")
+        self.context_collect('STATUSTEXT')
+        self.set_parameters({
+            **self.smart_brtl_base_params(),
+            "FS_BRTL_MIN_TIME": 0,
+            "FS_BRTL_MIN_ALT": 500,
+        })
+        self.smart_brtl_fly_away_from_home()
+        self.smart_brtl_trigger_low_energy()
+        self.delay_sim_time(15)
+        if self.mav.flightmode == "RTL":
+            raise NotAchievedException("RTL triggered below FS_BRTL_MIN_ALT")
+        self.smart_brtl_cleanup()
+        self.end_subtest("Smart RTL: MIN_ALT gate")
+
     def context_push_do_change_speed(self):
         # the following lines ensure we revert these parameter values
         # - DO_CHANGE_AIRSPEED is a permanent vehicle change!
@@ -8062,6 +8184,7 @@ class AutoTestPlane(vehicle_test_suite.TestSuite):
             self.IMUTempCal,
             self.MAV_CMD_DO_AUX_FUNCTION,
             self.SmartBattery,
+            self.SmartBatteryRTL,
             self.FlyEachFrame,
             self.AutoLandMode,
             self.RCDisableAirspeedUse,

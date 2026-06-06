@@ -229,6 +229,39 @@ void Plane::Log_Write_RFNS()
 }
 #endif  // AP_RANGEFINDER_ENABLED
 
+struct PACKED log_BRTL {
+    LOG_PACKET_HEADER;
+    uint64_t time_us;
+    float return_time_s;
+    float return_airspeed_ms;
+    float return_amps;
+    float remaining_time_s;
+    float buffer_time_s;
+    float dynamic_pressure;
+    float return_dynamic_pressure;
+    uint8_t triggered;
+    float rtl_elapsed_s;
+};
+
+// Write a Smart Battery RTL estimate packet
+void Plane::Log_Write_BRTL(const BatteryRTLEstimate &est, bool triggered, uint32_t rtl_elapsed_s)
+{
+    const struct log_BRTL pkt {
+        LOG_PACKET_HEADER_INIT(LOG_BRTL_MSG),
+        time_us                 : AP_HAL::micros64(),
+        return_time_s           : est.tth.return_time_s,
+        return_airspeed_ms      : est.tth.return_airspeed_ms,
+        return_amps             : est.remaining.return_amps,
+        remaining_time_s        : est.remaining.remaining_time_s,
+        buffer_time_s           : est.buffer_time_s,
+        dynamic_pressure        : est.dynamic_pressure.at_current_airspeed,
+        return_dynamic_pressure : est.dynamic_pressure.at_return_airspeed,
+        triggered               : uint8_t(triggered ? 1 : 0),
+        rtl_elapsed_s           : float(rtl_elapsed_s),
+    };
+    logger.WriteBlock(&pkt, sizeof(pkt));
+}
+
 struct PACKED log_Status {
     LOG_PACKET_HEADER;
     uint64_t time_us;
@@ -557,6 +590,21 @@ const struct LogStructure Plane::log_structure[] = {
     { LOG_RFNS_MSG, sizeof(log_RFNS),
         "RFNS", "QBBBBfffffIf", "TimeUS,InUse,InRng,IRCnt,Ms0OK,Ms0,Dst,Cor,Cor0,CorL,TimeCL,HE", "s----mmmmmsm", "F----00000C0", true },
 #endif  // AP_RANGEFINDER_ENABLED
+
+// @LoggerMessage: BRTL
+// @Description: Smart battery RTL failsafe estimates
+// @Field: TimeUS: Time since system startup
+// @Field: RetT: Estimated return time to home
+// @Field: RetSpd: Estimated return airspeed
+// @Field: RetA: Estimated return current draw
+// @Field: RemT: Estimated remaining flight time at return current
+// @Field: Buf: Remaining flight time buffer before RTL trigger
+// @Field: Q: Dynamic pressure at current airspeed
+// @Field: RetQ: Dynamic pressure at return airspeed
+// @Field: Trig: True if smart battery RTL has been triggered
+// @Field: RtlT: Elapsed time since RTL trigger
+    { LOG_BRTL_MSG, sizeof(log_BRTL),
+      "BRTL", "QfffffffBf", "TimeUS,RetT,RetSpd,RetA,RemT,Buf,Q,RetQ,Trig,RtlT", "snAsssPP-s", "F---------" , true },
 };
 
 uint8_t Plane::get_num_log_structures() const

@@ -1279,6 +1279,82 @@ const AP_Param::GroupInfo ParametersG2::var_info[] = {
     // @User: Advanced
     AP_GROUPINFO("GUIDED_TIMEOUT", 40, ParametersG2, guided_timeout, 3.0f),
 
+    // @Param: FS_BRTL_ENABLE
+    // @DisplayName: Smart battery RTL failsafe enable
+    // @Description: Enable wind-aware smart battery RTL failsafe. When remaining flight time is insufficient to return home with margin, RTL is triggered via the battery failsafe handler. Monitoring continues during RTL with periodic GCS status reports.
+    // @Values: 0:Disable,1:Enable
+    // @User: Advanced
+    AP_GROUPINFO("FS_BRTL_ENABLE", 41, ParametersG2, fs_brtl_enable, 0),
+
+    // @Param: FS_BRTL_MARGIN
+    // @DisplayName: Smart battery RTL time margin
+    // @Description: Extra seconds of flight time reserve required when arriving at home (subtracted in the RTL trigger buffer calculation, in addition to return time).
+    // @Units: s
+    // @Range: 0 600
+    // @Increment: 1
+    // @User: Advanced
+    AP_GROUPINFO("FS_BRTL_MARGIN", 42, ParametersG2, fs_brtl_margin, 30),
+
+    // @Param: FS_BRTL_TIME_SF
+    // @DisplayName: Smart battery RTL return time safety factor
+    // @Description: Multiplier applied to estimated return time. 1.1 adds 10% safety margin.
+    // @Range: 1.0 2.0
+    // @Increment: 0.05
+    // @User: Advanced
+    AP_GROUPINFO("FS_BRTL_TIME_SF", 43, ParametersG2, fs_brtl_time_sf, 1.1f),
+
+    // @Param: FS_BRTL_MIN_TIME
+    // @DisplayName: Smart battery RTL minimum flying time
+    // @Description: Seconds flying in a fixed-wing mode before smart battery RTL monitoring starts.
+    // @Units: s
+    // @Range: 0 600
+    // @Increment: 1
+    // @User: Advanced
+    AP_GROUPINFO("FS_BRTL_MIN_TIME", 44, ParametersG2, fs_brtl_min_time, 30),
+
+    // @Param: FS_BRTL_MIN_ALT
+    // @DisplayName: Smart battery RTL minimum altitude
+    // @Description: Minimum altitude above home before monitoring starts. 0 disables the check.
+    // @Units: m
+    // @Range: 0 1000
+    // @Increment: 1
+    // @User: Advanced
+    AP_GROUPINFO("FS_BRTL_MIN_ALT", 45, ParametersG2, fs_brtl_min_alt, 0),
+
+    // @Param: FS_BRTL_ASPD_NRM
+    // @DisplayName: Smart battery RTL airspeed normalize
+    // @Description: Normalize battery current by dynamic pressure to predict current at return airspeed. Requires a valid airspeed estimate.
+    // @Values: 0:Disable,1:Enable
+    // @User: Advanced
+    AP_GROUPINFO("FS_BRTL_ASPD_NRM", 46, ParametersG2, fs_brtl_aspd_nrm, 0),
+
+    // @Param: FS_BRTL_LOITER
+    // @DisplayName: Smart battery RTL home loiter time
+    // @Description: Expected seconds loitering at the RTL home point before landing. Added to the estimated return time for RTL trigger calculations.
+    // @Units: s
+    // @Range: 0 600
+    // @Increment: 1
+    // @User: Advanced
+    AP_GROUPINFO("FS_BRTL_LOITER", 47, ParametersG2, fs_brtl_loiter, 0),
+
+    // @Param: FS_BRTL_REPORT
+    // @DisplayName: Smart battery RTL report interval
+    // @Description: Interval between GCS status reports while in RTL after smart battery RTL was triggered. 0 disables periodic reports.
+    // @Units: s
+    // @Range: 0 120
+    // @Increment: 1
+    // @User: Advanced
+    AP_GROUPINFO("FS_BRTL_REPORT", 48, ParametersG2, fs_brtl_report, 15),
+
+    // @Param: FS_BRTL_PRERPT
+    // @DisplayName: Smart battery RTL pre-trigger report interval
+    // @Description: Interval between GCS status reports while monitoring before smart battery RTL is triggered. Reports estimated seconds of flight remaining before RTL. 0 disables periodic reports.
+    // @Units: s
+    // @Range: 0 120
+    // @Increment: 1
+    // @User: Advanced
+    AP_GROUPINFO("FS_BRTL_PRERPT", 49, ParametersG2, fs_brtl_pre_report, 15),
+
     AP_GROUPEND
 };
 
