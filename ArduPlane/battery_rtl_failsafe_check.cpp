@@ -59,7 +59,7 @@ float Plane::battery_rtl_home_reached_radius_m() const
     return radius_m * 2.0f;
 }
 
-bool Plane::battery_rtl_in_landing_mode() const // think about changing naming
+bool Plane::battery_rtl_should_skip_monitoring() const // think about changing naming
 {
     if (failsafe_in_landing_sequence()) {
         return true;
@@ -264,11 +264,11 @@ void Plane::check_battery_rtl_failsafe()
             return;
         }
 
-        if (battery_rtl_in_landing_mode()) {
+        if (battery_rtl_should_skip_monitoring()) {
             return;
         }
     } else {
-        if (battery_rtl_in_landing_mode()) {
+        if (battery_rtl_should_skip_monitoring()) {
             return;
         }
         if (control_mode != &mode_rtl) {

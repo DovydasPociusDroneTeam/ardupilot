@@ -1150,7 +1150,7 @@ private:
     void check_battery_rtl_failsafe();
     bool battery_rtl_estimate(BatteryRTLEstimate &est);
     float battery_rtl_home_reached_radius_m() const;
-    bool battery_rtl_in_landing_mode() const;
+    bool battery_rtl_should_skip_monitoring() const;
     void battery_rtl_monitor_during_rtl(uint32_t now_ms, const BatteryRTLEstimate &est);
     void battery_rtl_monitor_before_trigger(uint32_t now_ms, const BatteryRTLEstimate &est);
     void startup_INS(void);
